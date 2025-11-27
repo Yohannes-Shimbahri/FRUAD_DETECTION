@@ -7,6 +7,10 @@ stages:
       hash: md5
       md5: e92a5f7447f43712f1dca473d0b0fa85
       size: 493534783
+    - path: src/preprocess.py
+      hash: md5
+      md5: e794b769233238e598b1d7efeba0f324
+      size: 484
     params:
       params.yaml:
         preprocess.input: data/raw/AIML_Dataset.csv
@@ -23,6 +27,10 @@ stages:
       hash: md5
       md5: 3748a6657e75c16c04b7523581a690b9
       size: 269850447
+    - path: src/feature_engineering.py
+      hash: md5
+      md5: 295e696dcdc1462a2593665e1e963d6c
+      size: 9079
     params:
       params.yaml:
         feature_engineering.eval_output: data/features/eval_features.parquet
@@ -44,6 +52,10 @@ stages:
       hash: md5
       md5: f0c1f1cc6df3c5cf28887377e66af191
       size: 199344623
+    - path: src/train.py
+      hash: md5
+      md5: 9bbcd9678e84f9b24f3ffb9a7475aa2f
+      size: 9625
     params:
       params.yaml:
         train.data: data/features/final_features.parquet
@@ -57,8 +69,12 @@ stages:
     outs:
     - path: models/model.pkl
       hash: md5
-      md5: d567d09832f73d96d54fb0d444879a70
-      size: 2031083
+      md5: 9b46460573f137b2ff8fa2673b726a5b
+      size: 2021163
+    - path: models/scaler.pkl
+      hash: md5
+      md5: ad3d9a4f5c73ca3f007bdcd49131767c
+      size: 1320
   evaluate:
     cmd: python src/evaluate.py
     deps:
@@ -68,8 +84,16 @@ stages:
       size: 51020568
     - path: models/model.pkl
       hash: md5
-      md5: d567d09832f73d96d54fb0d444879a70
-      size: 2031083
+      md5: 9b46460573f137b2ff8fa2673b726a5b
+      size: 2021163
+    - path: models/scaler.pkl
+      hash: md5
+      md5: ad3d9a4f5c73ca3f007bdcd49131767c
+      size: 1320
+    - path: src/evaluate.py
+      hash: md5
+      md5: 0fc25e9dbe87f28bfa703b13ef7e5199
+      size: 2955
     params:
       params.yaml:
         evaluate.data: data/features/eval_features.parquet
