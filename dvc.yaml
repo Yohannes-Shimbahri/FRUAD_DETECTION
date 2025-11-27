@@ -1,0 +1,44 @@
+stages:
+  preprocess:
+    cmd: python src/preprocess.py
+    deps:
+    - data/raw/AIML_Dataset.csv
+    params:
+    - preprocess.input
+    - preprocess.output
+    outs:
+    - data/processed/Clean_AIML_Dataset.parquet
+  feature_engineering:
+    cmd: python src/feature_engineering.py
+    deps:
+    - data/processed/Clean_AIML_Dataset.parquet
+    params:
+    - feature_engineering.eval_output
+    - feature_engineering.input
+    - feature_engineering.output
+    outs:
+    - data/features/eval_features.parquet
+    - data/features/final_features.parquet
+  train:
+    cmd: python src/train.py
+    deps:
+    - data/features/final_features.parquet
+    params:
+    - train.data
+    - train.max_depth
+    - train.model
+    - train.n_estimators
+    - train.random_state
+    - train.smote_sampling_strategy
+    - train.thresholds.f1_score
+    - train.thresholds.roc_auc
+    outs:
+    - models/model.pkl
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+    - data/features/eval_features.parquet
+    - models/model.pkl
+    params:
+    - evaluate.data
+    - evaluate.model
