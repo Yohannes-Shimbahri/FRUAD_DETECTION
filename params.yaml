@@ -1,0 +1,24 @@
+preprocess:
+  input: data/raw/AIML_Dataset.csv
+  output: data/processed/Clean_AIML_Dataset.parquet
+
+feature_engineering:
+  input: data/processed/Clean_AIML_Dataset.parquet
+  train_output: data/features/final_features.parquet
+  eval_output: data/features/eval_features.parquet
+
+
+train:
+  data: data/features/final_features.parquet
+  model: models/model.pkl
+  random_state: 42
+  n_estimators: 100
+  max_depth: 5
+  smote_sampling_strategy: 0.3
+  thresholds:
+    f1_score: 0.80
+    roc_auc: 0.85
+
+evaluate:
+  data: data/features/eval_features.parquet
+  model: models/model.pkl

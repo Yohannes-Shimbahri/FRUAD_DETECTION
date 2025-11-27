@@ -1,0 +1,76 @@
+schema: '2.0'
+stages:
+  preprocess:
+    cmd: python src/preprocess.py
+    deps:
+    - path: data/raw/AIML_Dataset.csv
+      hash: md5
+      md5: e92a5f7447f43712f1dca473d0b0fa85
+      size: 493534783
+    params:
+      params.yaml:
+        preprocess.input: data/raw/AIML_Dataset.csv
+        preprocess.output: data/processed/Clean_AIML_Dataset.parquet
+    outs:
+    - path: data/processed/Clean_AIML_Dataset.parquet
+      hash: md5
+      md5: 3748a6657e75c16c04b7523581a690b9
+      size: 269850447
+  feature_engineering:
+    cmd: python src/feature_engineering.py
+    deps:
+    - path: data/processed/Clean_AIML_Dataset.parquet
+      hash: md5
+      md5: 3748a6657e75c16c04b7523581a690b9
+      size: 269850447
+    params:
+      params.yaml:
+        feature_engineering.eval_output: data/features/eval_features.parquet
+        feature_engineering.input: data/processed/Clean_AIML_Dataset.parquet
+        feature_engineering.train_output: data/features/final_features.parquet
+    outs:
+    - path: data/features/eval_features.parquet
+      hash: md5
+      md5: f26501369ab627aa3acbad1f7d73c79f
+      size: 51020568
+    - path: data/features/final_features.parquet
+      hash: md5
+      md5: f0c1f1cc6df3c5cf28887377e66af191
+      size: 199344623
+  train:
+    cmd: python src/train.py
+    deps:
+    - path: data/features/final_features.parquet
+      hash: md5
+      md5: f0c1f1cc6df3c5cf28887377e66af191
+      size: 199344623
+    params:
+      params.yaml:
+        train.data: data/features/final_features.parquet
+        train.max_depth: 5
+        train.model: models/model.pkl
+        train.n_estimators: 100
+        train.random_state: 42
+        train.smote_sampling_strategy: 0.3
+        train.thresholds.f1_score: 0.8
+        train.thresholds.roc_auc: 0.85
+    outs:
+    - path: models/model.pkl
+      hash: md5
+      md5: d567d09832f73d96d54fb0d444879a70
+      size: 2031083
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+    - path: data/features/eval_features.parquet
+      hash: md5
+      md5: f26501369ab627aa3acbad1f7d73c79f
+      size: 51020568
+    - path: models/model.pkl
+      hash: md5
+      md5: d567d09832f73d96d54fb0d444879a70
+      size: 2031083
+    params:
+      params.yaml:
+        evaluate.data: data/features/eval_features.parquet
+        evaluate.model: models/model.pkl

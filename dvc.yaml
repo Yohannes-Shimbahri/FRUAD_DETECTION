@@ -15,7 +15,7 @@ stages:
     params:
     - feature_engineering.eval_output
     - feature_engineering.input
-    - feature_engineering.output
+    - feature_engineering.train_output
     outs:
     - data/features/eval_features.parquet
     - data/features/final_features.parquet
