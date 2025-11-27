@@ -16,7 +16,6 @@ from sklearn.preprocessing import StandardScaler
 from mlflow.models import infer_signature
 import os
 import mlflow
-
 from sklearn.model_selection import train_test_split, GridSearchCV
 from urllib.parse import urlparse
 
